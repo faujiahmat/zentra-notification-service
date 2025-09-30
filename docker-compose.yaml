@@ -1,0 +1,92 @@
+services:
+  zentra-notification-zookeeper:
+    image: bitnami/zookeeper:3.9.2
+    container_name: zentra-notification-zookeeper
+    ports:
+      - 2181:2181
+    volumes:
+      - type: volume
+        source: zentra-notification-zookeeper-data
+        target: /bitnami/zookeeper
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+    networks:
+      - zentra-notification-service-network
+
+  zentra-notification-kafka-1:
+    image: bitnami/kafka:3.3.2
+    container_name: zentra-notification-kafka-1
+    ports:
+      - 9092:9092
+      - 9093:9093
+    volumes:
+      - type: volume
+        source: zentra-notification-kafka-data-1
+        target: /bitnami/kafka
+    environment:
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zentra-notification-zookeeper:2181
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,EXTERNAL://:9093
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://zentra-notification-kafka-1:9092,EXTERNAL://localhost:9093
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+    depends_on:
+      - zentra-notification-zookeeper
+    networks:
+      - zentra-notification-service-network
+
+  zentra-notification-kafka-2:
+    image: bitnami/kafka:3.3.2
+    container_name: zentra-notification-kafka-2
+    ports:
+      - 9094:9094
+      - 9095:9095
+    volumes:
+      - type: volume
+        source: zentra-notification-kafka-data-2
+        target: /bitnami/kafka
+    environment:
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zentra-notification-zookeeper:2181
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9094,EXTERNAL://:9095
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://zentra-notification-kafka-2:9094,EXTERNAL://localhost:9095
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+    depends_on:
+      - zentra-notification-zookeeper
+    networks:
+      - zentra-notification-service-network
+
+  zentra-notification-kafka-3:
+    image: bitnami/kafka:3.3.2
+    container_name: zentra-notification-kafka-3
+    ports:
+      - 9096:9096
+      - 9097:9097
+    volumes:
+      - type: volume
+        source: zentra-notification-kafka-data-3
+        target: /bitnami/kafka
+    environment:
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zentra-notification-zookeeper:2181
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9096,EXTERNAL://:9097
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://zentra-notification-kafka-3:9096,EXTERNAL://localhost:9097
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+    depends_on:
+      - zentra-notification-zookeeper
+    networks:
+      - zentra-notification-service-network
+
+volumes:
+  zentra-notification-kafka-data-1:
+    name: zentra-notification-kafka-data-1
+  zentra-notification-kafka-data-2:
+    name: zentra-notification-kafka-data-2
+  zentra-notification-kafka-data-3:
+    name: zentra-notification-kafka-data-3
+  zentra-notification-zookeeper-data:
+    name: zentra-notification-zookeeper-data
+
+networks:
+  zentra-notification-service-network:
+    name: zentra-notification-service-network
+    driver: bridge
+  zentra-network:
+    name: zentra-network
+    external: true
