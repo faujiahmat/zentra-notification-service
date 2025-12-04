@@ -3,3 +3,6 @@ dummy*.*
 dummy/
 cmd/main
 app.log
+ngrok.yml
+workspace
+script.sh

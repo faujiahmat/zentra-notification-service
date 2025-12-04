@@ -1,92 +1,110 @@
 services:
-  zentra-notification-zookeeper:
-    image: bitnami/zookeeper:3.9.2
-    container_name: zentra-notification-zookeeper
-    ports:
-      - 2181:2181
-    volumes:
-      - type: volume
-        source: zentra-notification-zookeeper-data
-        target: /bitnami/zookeeper
-    environment:
-      - ALLOW_ANONYMOUS_LOGIN=yes
-    networks:
-      - zentra-notification-service-network
-
   zentra-notification-kafka-1:
-    image: bitnami/kafka:3.3.2
+    image: apache/kafka:3.8.0
     container_name: zentra-notification-kafka-1
     ports:
-      - 9092:9092
-      - 9093:9093
-    volumes:
-      - type: volume
-        source: zentra-notification-kafka-data-1
-        target: /bitnami/kafka
+      - "9092:9092"
     environment:
-      - KAFKA_CFG_ZOOKEEPER_CONNECT=zentra-notification-zookeeper:2181
-      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,EXTERNAL://:9093
-      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://zentra-notification-kafka-1:9092,EXTERNAL://localhost:9093
-      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
-    depends_on:
-      - zentra-notification-zookeeper
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://zentra-notification-kafka-1:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@zentra-notification-kafka-1:9093,2@zentra-notification-kafka-2:9095,3@zentra-notification-kafka-3:9097
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: true
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+    volumes:
+      - zentra-notification-kafka-data-1:/var/lib/kafka
     networks:
       - zentra-notification-service-network
+      - zentra-network
 
   zentra-notification-kafka-2:
-    image: bitnami/kafka:3.3.2
+    image: apache/kafka:3.8.0
     container_name: zentra-notification-kafka-2
     ports:
-      - 9094:9094
-      - 9095:9095
-    volumes:
-      - type: volume
-        source: zentra-notification-kafka-data-2
-        target: /bitnami/kafka
+      - "9094:9094"
     environment:
-      - KAFKA_CFG_ZOOKEEPER_CONNECT=zentra-notification-zookeeper:2181
-      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9094,EXTERNAL://:9095
-      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://zentra-notification-kafka-2:9094,EXTERNAL://localhost:9095
-      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_NODE_ID: 2
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9094,CONTROLLER://:9095
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://zentra-notification-kafka-2:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@zentra-notification-kafka-1:9093,2@zentra-notification-kafka-2:9095,3@zentra-notification-kafka-3:9097
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: true
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
     depends_on:
-      - zentra-notification-zookeeper
+      - zentra-notification-kafka-1
+    volumes:
+      - zentra-notification-kafka-data-2:/var/lib/kafka
     networks:
       - zentra-notification-service-network
+      - zentra-network
 
   zentra-notification-kafka-3:
-    image: bitnami/kafka:3.3.2
+    image: apache/kafka:3.8.0
     container_name: zentra-notification-kafka-3
     ports:
-      - 9096:9096
-      - 9097:9097
-    volumes:
-      - type: volume
-        source: zentra-notification-kafka-data-3
-        target: /bitnami/kafka
+      - "9096:9096"
     environment:
-      - KAFKA_CFG_ZOOKEEPER_CONNECT=zentra-notification-zookeeper:2181
-      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9096,EXTERNAL://:9097
-      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://zentra-notification-kafka-3:9096,EXTERNAL://localhost:9097
-      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_NODE_ID: 3
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9096,CONTROLLER://:9097
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://zentra-notification-kafka-3:9096
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@zentra-notification-kafka-1:9093,2@zentra-notification-kafka-2:9095,3@zentra-notification-kafka-3:9097
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: true
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
     depends_on:
-      - zentra-notification-zookeeper
+      - zentra-notification-kafka-1
+    volumes:
+      - zentra-notification-kafka-data-3:/var/lib/kafka
     networks:
       - zentra-notification-service-network
+      - zentra-network
+
+  zentra-notification-service:
+    image: zentra-notification-service:latest
+    container_name: zentra-notification-service
+    ports:
+      - "3900:3900"
+      - "4900:4900"
+    networks:
+      - zentra-network
+      - zentra-notification-service-network
+    depends_on:
+      - zentra-notification-kafka-1
+      - zentra-notification-kafka-2
+      - zentra-notification-kafka-3
+    environment:
+      - ZENTRA_APP_STATUS=DEVELOPMENT
+      - ZENTRA_NOTIFICATION_SERVICE_WORKSPACE=/app/workspace
+    volumes:
+      - ./workspace:/app/workspace
+    restart: on-failure
 
 volumes:
   zentra-notification-kafka-data-1:
-    name: zentra-notification-kafka-data-1
   zentra-notification-kafka-data-2:
-    name: zentra-notification-kafka-data-2
   zentra-notification-kafka-data-3:
-    name: zentra-notification-kafka-data-3
-  zentra-notification-zookeeper-data:
-    name: zentra-notification-zookeeper-data
 
 networks:
   zentra-notification-service-network:
-    name: zentra-notification-service-network
     driver: bridge
   zentra-network:
-    name: zentra-network
     external: true
